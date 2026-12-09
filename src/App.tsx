@@ -10,6 +10,9 @@ import type { CartItem, Menu } from "./types";
 // Hook 가져오기
 import { useState } from "react";
 
+// 폼 제출(Form Submit)용 이벤트 타입
+import type { SubmitEvent } from "react";
+
 function App() {
   // 장바구니 상태 ( 처음에 빈 배열 )
   // const [T, setMethod] useState<T> (초기값);
@@ -59,15 +62,38 @@ function App() {
   //   return
   // }
 
+  // ===============================================
   // 합계 금액 계산
   // const total = cart.reduce((sum, item) => sum + item.menu.price * item.quantity, 0,)
   let total: number = 0;
-
   for (let i: number = 0; i < cart.length; i++) {
     const item: CartItem = cart[i];
     total = total + item.menu.price * item.quantity;
   }
+  // ===============================================
 
+  // 검색어 상태 정의
+  const [query, setQuery] = useState("");
+  // 검색어가 포함된 메뉴만 필터링 처리
+  const filltered = menus.filter((menu) => menu.name.includes(query.trim()));
+
+  // ===============================================
+
+  // 주문기능
+  // 주문자 이름상태 정의
+  const [customer, setCustomer] = useState("");
+
+  // 주문 폼 제출 처리
+  function submitOrder(e: SubmitEvent<HTMLFormElement>) {
+    // 화면 갱신 동작 금지
+    e.preventDefault();
+    // 이름이 입력하지않 았거나, 장바구니가 비어있는경우
+    if (!customer.trim() || cart.length === 0) return;
+
+    // 확인 메세지 출력
+    // TODO: 백엔드 서버에 데이터 전송
+    alert(`${customer}님, 주문이 완료되었습니다.`)
+  }
 
   return (
     <div className="min-h-screen bg-stone-100 text-stone-800">
@@ -83,10 +109,17 @@ function App() {
       <main className="mx-auto grid max-w-5xl gap-6 p-6 lg:grid-cols-3">
         {/* 왼쪽 2칸: 메뉴 영역 (검색창·로딩 문구는 나중에 section 위에 들어옵니다) */}
         <div className="lg:col-span-2">
+          { /* 검색창: 입력값을 query 상태에 연결 */}
+
+          <input className="mb-4 border rounded-xl border-stone-300 p-2 w-full"
+            placeholder="메뉴검색"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)} />
+
           {/* 메뉴 카드 목록: 작은 화면 1열, sm(640px~) 2열 */}
           <section className="grid gap-4 sm:grid-cols-2">
             {/* 메뉴 카드 1장 */}
-            {menus.map((menu) => (
+            {filltered.map((menu) => (
               <MemuCard key={menu.id} menu={menu} onAdd={addMenu} />
             ))}
             {/*
@@ -111,6 +144,13 @@ function App() {
             </p>
           ))}
           <p className="mt-2 font-bold pt-4 border-t">합계: {total.toLocaleString()}원</p>
+          <form onSubmit={submitOrder}>
+            <input
+              placeholder="이름"
+              required value={customer}
+              onChange={(e) => setCustomer(e.target.value)} />
+            <button >주문 확인</button>
+          </form>
         </aside>
       </main>
     </div>
@@ -118,3 +158,4 @@ function App() {
 }
 
 export default App;
+
